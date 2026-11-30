@@ -81,6 +81,17 @@ The web panel, opened from the **Media** tab:
 Download `ps4mount.elf` from the [Releases](https://github.com/gasb07/ps4mount/releases) page
 (or [build it](#building)).
 
+> [!IMPORTANT]
+> **Updating from 0.7.x with folders in the list?** Since 0.8.0, PS4Mount no longer moves games into
+> the `ps4` folder: each game is used from the folder it is in, and is only found while that folder
+> is in the list. Before, you could replace the path in the list for each new game; now the games of
+> a path you remove stop working.
+>
+> What to do: open **Settings**, leave only `/` in **Folders to search for pkgs** and save. Every
+> folder of the drive is searched, with its subfolders up to 8 levels deep, so all your games are
+> found wherever they are. Games already moved into the `ps4` folder by an older version keep
+> working as they are.
+
 1. Copy the PS4 game `.pkg` (and its update and add-on `.pkg` files, if you have them) to the **root**
    of the USB drive. The file names do not matter.
 2. Plug the drive into the PS5.
