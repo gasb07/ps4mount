@@ -104,7 +104,10 @@ Download `ps4mount.elf` from the [Releases](https://github.com/gasb07/ps4mount/r
    - `<game name> ready to play`
 5. Start the game from the home screen.
 
-On the first run PS4Mount moves every package it uses into a folder per game on the same drive:
+PS4Mount never moves your packages: each game, update and add-on is used from the folder it is in,
+with any file name. Every folder in the list is searched with its subfolders, up to 8 levels deep,
+and the `ps4` folder is always searched too. Games that an older version organized there keep
+working:
 
 ```
 /ps4/CUSAxxxxx/app.pkg                          game
@@ -115,10 +118,10 @@ On the first run PS4Mount moves every package it uses into a folder per game on 
 A game is reported as ready only after its add-ons are installed too. With add-ons copied to internal
 storage, the panel shows the game as **Installing add-ons** until the copies are done; the system copies
 them one at a time and shows its own notice for each. An add-on whose game is not on the
-same drive stays where it is and waits: it is moved and installed as soon as its game is on the drive.
+same drive waits, and is installed as soon as its game is on the drive.
 The scan notification says how many add-ons are waiting.
 
-Keep this layout. To add more games later, copy their `.pkg` files to the root of the drive again.
+To add more games later, copy their `.pkg` files to any searched folder of the drive.
 
 ### Web panel
 
