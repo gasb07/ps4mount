@@ -274,8 +274,26 @@ static void test_sfo_check(void) {
     sfo_set(&s, "SERVICE_ID_ADDCONT_ADD_4", "\r\n  ");
     CHECK(sfo_check(&s, why, sizeof(why)) == -1 && !strcmp(why, "SERVICE_ID_ADDCONT_ADD_4 is malformed"));
     good_sfo(&s);
-    sfo_set(&s, "SERVICE_ID_ADDCONT_ADD_8", "UP9000-CUSA0047_00");
+    sfo_set(&s, "SERVICE_ID_ADDCONT_ADD_8", "UP9000-C");
     CHECK(sfo_check(&s, why, sizeof(why)) == -1 && !strcmp(why, "SERVICE_ID_ADDCONT_ADD_8 is malformed"));
+    /* too short: the system shell drops the first 7 characters and crashes on what is left */
+    good_sfo(&s);
+    sfo_set(&s, "SERVICE_ID_ADDCONT_ADD_3", "UP9000-CU");
+    CHECK(sfo_check(&s, why, sizeof(why)) == -1);
+    /* long enough but with a control character or a space */
+    good_sfo(&s);
+    sfo_set(&s, "SERVICE_ID_ADDCONT_ADD_3", "UP9000-CUSA00810_00\n");
+    CHECK(sfo_check(&s, why, sizeof(why)) == -1);
+    good_sfo(&s);
+    sfo_set(&s, "SERVICE_ID_ADDCONT_ADD_3", "UP9000 CUSA00810_00");
+    CHECK(sfo_check(&s, why, sizeof(why)) == -1);
+    /* off the usual format but safe for the system: accepted, as a normal install does */
+    good_sfo(&s);
+    sfo_set(&s, "SERVICE_ID_ADDCONT_ADD_3", "EP9000-CUSA0047_0");
+    CHECK(sfo_check(&s, why, sizeof(why)) == 0);
+    good_sfo(&s);
+    sfo_set(&s, "SERVICE_ID_ADDCONT_ADD_3", "HU_TRANSLATION");
+    CHECK(sfo_check(&s, why, sizeof(why)) == 0);
     good_sfo(&s);
     snprintf(s.items[1].sval, sizeof(s.items[1].sval), "UP9000-CUSA00810_00-LBP3GAME0000001\n");
     CHECK(sfo_check(&s, why, sizeof(why)) == -1 && !strcmp(why, "CONTENT_ID is malformed"));
