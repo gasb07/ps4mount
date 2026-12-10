@@ -4209,6 +4209,35 @@ static void local_ip(char *out, size_t cap) {
     freeifaddrs(list);
 }
 
+/* The payload loader names every payload "payload.elf". Shows this one by its own name in the
+ * process list: finds the current name in this process's struct proc and replaces it there.
+ * Nothing is written when it is not found. */
+static void set_process_name(const char *name) {
+    static uint8_t info[0x1000], proc[0x1000]; /* the console's kinfo_proc is larger than the SDK's */
+    char cur[20] = {0}, new_name[20] = {0};
+    size_t len = sizeof(info);
+    int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()};
+    struct kinfo_proc *ki = (struct kinfo_proc *)info;
+    if (sysctl(mib, 4, info, &len, NULL, 0) || !ki->ki_comm[0])
+        return;
+    snprintf(cur, sizeof(cur), "%s", ki->ki_comm);
+    snprintf(new_name, sizeof(new_name), "%s", name);
+    if (!strcmp(cur, new_name))
+        return;
+    intptr_t addr = kernel_get_proc(getpid());
+    if (!addr || kernel_copyout(addr, proc, sizeof(proc))) {
+        printf("[name] process structure not readable\n");
+        return;
+    }
+    for (size_t off = 0; off + sizeof(new_name) <= sizeof(proc); off++)
+        if (!memcmp(proc + off, cur, strlen(cur) + 1)) {
+            int rc = kernel_copyin(new_name, addr + (intptr_t)off, sizeof(new_name));
+            printf("[name] %s -> %s: %d\n", cur, new_name, rc);
+            return;
+        }
+    printf("[name] %s not found in the process structure\n", cur);
+}
+
 int main(void) {
     int lock = single_instance();
     if (lock < 0) {
@@ -4223,6 +4252,7 @@ int main(void) {
     if (!log_start(STATE_DIR "/log.txt"))
         atexit(log_stop); /* the last lines reach the file before the payload exits */
     setvbuf(stdout, NULL, _IOLBF, 0);
+    set_process_name("ps4mount.elf");
     config_load();
     signal(SIGPIPE, SIG_IGN);
     check_firmware();
