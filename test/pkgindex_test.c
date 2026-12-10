@@ -12,6 +12,7 @@
 #include <unistd.h>
 
 #include "pkgindex.h"
+#include "titleid.h"
 
 static int g_failed, g_checks, g_reads;
 static char g_root[PATH_MAX];
@@ -336,6 +337,16 @@ static void test_real_reader(void) {
     pidx_free(&idx);
 }
 
+static void test_title_ids(void) {
+    const char *good[] = {"CUSA00001", "KILL00095", "LAPY20001", NULL};
+    const char *bad[] = {"", "CUSA0001", "CUSA000001", "cusa00001", "CUSA0000A", "CUS100001", "../../../", "NPXS20001",
+                         "PPSA00001", "PMNT00001", NULL};
+    for (int i = 0; good[i]; i++)
+        CHECK(title_id_ok(good[i]));
+    for (int i = 0; bad[i]; i++)
+        CHECK(!title_id_ok(bad[i]));
+}
+
 int main(void) {
     mkdirs("build/test/pkgindex");
     test_walk();
@@ -346,6 +357,7 @@ int main(void) {
     test_update_choice();
     test_usable();
     test_real_reader();
+    test_title_ids();
     printf("%d checks, %d failed\n", g_checks, g_failed);
     return g_failed != 0;
 }

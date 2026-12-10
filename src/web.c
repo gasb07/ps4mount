@@ -2,6 +2,7 @@
  * Copyright (C) 2026 gasb07
  * Minimal HTTP server for the PS4Mount panel. */
 /* Minimal HTTP server for the PS4Mount panel (one request per connection). */
+#include "titleid.h"
 #include "web.h"
 
 #include <fcntl.h>
@@ -73,14 +74,8 @@ static void json_msg(int fd, int ok, const char *msg) {
 
 /* A title id (CUSA00000) at p, copied to tid. 0 when valid. */
 static int title_at(const char *p, char *tid) {
-    for (int i = 0; i < 9; i++) {
-        char c = p[i];
-        if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')))
-            return -1;
-        tid[i] = c;
-    }
-    tid[9] = 0;
-    return strncmp(tid, "CUSA", 4) ? -1 : 0;
+    snprintf(tid, 10, "%.9s", p);
+    return title_id_ok(tid) ? 0 : -1;
 }
 
 static int title_param(const char *path, char *tid) {

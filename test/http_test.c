@@ -119,6 +119,7 @@ int main(void) {
     r = post("/api/unmount?title_id=CUSA04263", "");
     CHECK(!strcmp(g_stub_call, "remove") && !strcmp(g_stub_arg, "CUSA04263"));
     const char *bad[] = {"/api/mount?title_id=CUSA0079", "/api/mount?title_id=../../../", "/api/mount?title_id=PPSA00001",
+                         "/api/mount?title_id=NPXS20001", "/api/mount?title_id=PMNT00001", "/api/mount?title_id=KILL0009A",
                          "/api/mount?title_id=cusa00791", "/api/mount?title_id=", "/api/mount", "/api/unmount?title_id=CUSA%2F%2E%2E",
                          NULL};
     for (int i = 0; bad[i]; i++) {
@@ -141,6 +142,8 @@ int main(void) {
     printf("moving back\n");
     post("/api/restore", "");
     CHECK(!strcmp(g_stub_call, "restore") && !strcmp(g_stub_arg, "(null)")); /* all games */
+    post("/api/restore?title_id=KILL00095", ""); /* homebrew */
+    CHECK(!strcmp(g_stub_arg, "KILL00095"));
     post("/api/restore?title_id=CUSA00785", "");
     CHECK(!strcmp(g_stub_arg, "CUSA00785"));
     post("/api/restore", "title_ids=CUSA00785,CUSA04263");

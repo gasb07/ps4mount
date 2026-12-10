@@ -48,6 +48,7 @@
 #include "origin.h"
 #include "pkg.h"
 #include "pkgindex.h"
+#include "titleid.h"
 #include "web.h"
 #include "icon_data.h"
 
@@ -359,7 +360,7 @@ static void dlc_open_organized(title_src_t *t, int *cap) {
     }
     struct dirent *e;
     while ((e = readdir(d))) {
-        if (strlen(e->d_name) != 9 || strncmp(e->d_name, "CUSA", 4))
+        if (!title_id_ok(e->d_name))
             continue;
         char sub[PATH_MAX];
         snprintf(sub, sizeof(sub), "%s/%s", base, e->d_name);
@@ -2296,7 +2297,7 @@ static int title_list(const char *root, char (*tids)[10], int max, int *over) {
     DIR *d = opendir(lib);
     struct dirent *e;
     while (d && (e = readdir(d))) {
-        if (strlen(e->d_name) != 9 || strncmp(e->d_name, "CUSA", 4))
+        if (!title_id_ok(e->d_name))
             continue;
         snprintf(p, sizeof(p), "%s/%s/app.pkg", lib, e->d_name);
         if (!exists(p))
@@ -3563,7 +3564,7 @@ static int folder_dlc_tids(const char *game, char (*tids)[10], int max) {
     int n = 0;
     struct dirent *e;
     while (d && n < max && (e = readdir(d)))
-        if (strlen(e->d_name) == 9 && !strncmp(e->d_name, "CUSA", 4))
+        if (title_id_ok(e->d_name))
             snprintf(tids[n++], 10, "%s", e->d_name);
     if (d)
         closedir(d);
@@ -3706,7 +3707,7 @@ static int restore_collect(char (*only)[10], int nonly, restore_item_t *items, i
         DIR *d = opendir(lib);
         struct dirent *e;
         while (d && n < max && (e = readdir(d))) {
-            if (strlen(e->d_name) != 9 || strncmp(e->d_name, "CUSA", 4))
+            if (!title_id_ok(e->d_name))
                 continue;
             int wanted = !only;
             for (int k = 0; k < nonly && !wanted; k++)
@@ -3834,11 +3835,11 @@ int app_restore(const char *tids, char *msg, size_t cap) {
     for (const char *p = tids; *p;) {
         size_t len = strcspn(p, ",");
         char tid[10], root[32];
-        if (len != 9 || strncmp(p, "CUSA", 4) || strspn(p + 4, "0123456789") < 5) {
+        snprintf(tid, sizeof(tid), "%.9s", p);
+        if (len != 9 || !title_id_ok(tid)) {
             snprintf(msg, cap, "invalid title id: %.20s", p);
             return -1;
         }
-        snprintf(tid, sizeof(tid), "%.9s", p);
         if (find_root(tid, root, sizeof(root))) {
             snprintf(msg, cap, "%s is not on any connected drive", tid);
             return -1;
@@ -4050,7 +4051,6 @@ int app_config_set(const char *body, char *msg, size_t cap) {
 
 /* --- Media tab shortcut (category 65536 + deeplinkUri, as other PS5 web panels) --- */
 
-#define PANEL_ID "PMNT00001"
 static const char k_panel_param[] =
     "{\n"
     "    \"titleId\": \"" PANEL_ID "\",\n"

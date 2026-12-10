@@ -12,6 +12,7 @@
 #include <sys/stat.h>
 
 #include "pkg.h"
+#include "titleid.h"
 
 /* Folders no pkg of the player is in: hidden ones and what Windows keeps on a drive. */
 static int skip_folder(const char *name) {
@@ -164,7 +165,7 @@ void pidx_read_pkg(pidx_pkg_t *p) {
                    : !strcmp(cat->sval, "gp") ? PIDX_UPDATE
                    : !strcmp(cat->sval, "ac") ? PIDX_ADDON
                                               : PIDX_OTHER;
-        if (kind != PIDX_OTHER && !strncmp(pkg->title_id, "CUSA", 4) && pkg_fake_key(pkg)) {
+        if (kind != PIDX_OTHER && title_id_ok(pkg->title_id) && pkg_fake_key(pkg)) {
             const sfo_item_t *ver = kind == PIDX_ADDON ? NULL : sfo_get(sfo, "APP_VER");
             const sfo_item_t *name = sfo_get(sfo, "TITLE");
             if (!ver)
