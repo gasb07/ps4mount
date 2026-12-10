@@ -2271,7 +2271,7 @@ static void index_report(const char *root, long ms) {
     for (int i = 0; i < idx->count; i++) {
         if (idx->pkgs[i].kind == PIDX_OTHER) {
             other++;
-            printf("[index] not usable: %s\n", idx->pkgs[i].path);
+            printf("[index] not usable (%s): %s\n", idx->pkgs[i].why, idx->pkgs[i].path);
         }
         incomplete += idx->pkgs[i].incomplete;
     }

@@ -151,6 +151,7 @@ void pidx_free(pidx_t *idx) {
 void pidx_read_pkg(pidx_pkg_t *p) {
     pkg_t *pkg = malloc(sizeof(*pkg));
     sfo_t *sfo = malloc(sizeof(*sfo));
+    snprintf(p->why, sizeof(p->why), "not a readable PS4 pkg");
     if (!pkg || !sfo || pkg_open(pkg, p->path)) {
         free(pkg);
         free(sfo);
@@ -165,7 +166,14 @@ void pidx_read_pkg(pidx_pkg_t *p) {
                    : !strcmp(cat->sval, "gp") ? PIDX_UPDATE
                    : !strcmp(cat->sval, "ac") ? PIDX_ADDON
                                               : PIDX_OTHER;
-        if (kind != PIDX_OTHER && title_id_ok(pkg->title_id) && pkg_fake_key(pkg)) {
+        if (kind == PIDX_OTHER) {
+            snprintf(p->why, sizeof(p->why), "category %.8s is not a game, update or add-on", cat && !cat->is_int ? cat->sval : "unknown");
+        } else if (!title_id_ok(pkg->title_id)) {
+            snprintf(p->why, sizeof(p->why), "title ID %s is not supported", pkg->title_id);
+        } else if (!pkg_fake_key(pkg)) {
+            snprintf(p->why, sizeof(p->why), "not a fake pkg");
+        } else {
+            p->why[0] = 0;
             const sfo_item_t *ver = kind == PIDX_ADDON ? NULL : sfo_get(sfo, "APP_VER");
             const sfo_item_t *name = sfo_get(sfo, "TITLE");
             if (!ver)

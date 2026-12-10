@@ -347,6 +347,51 @@ static void test_title_ids(void) {
         CHECK(!title_id_ok(bad[i]));
 }
 
+static void put32be(uint8_t *p, uint32_t v) {
+    for (int i = 0; i < 4; i++)
+        p[i] = (uint8_t)(v >> (24 - 8 * i));
+}
+
+/* A pkg with a content ID and a param.sfo with only CATEGORY, and no keys. */
+static void put_pkg(const char *rel, const char *tid, const char *category) {
+    static uint8_t b[0x1100];
+    char p[PATH_MAX + 64];
+    memset(b, 0, sizeof(b));
+    put32be(b, 0x7f434e54);
+    put32be(b + 0x10, 1);
+    put32be(b + 0x18, 0x1000);
+    snprintf((char *)b + 0x40, 37, "ED1633-%s_00-0000000000000000", tid);
+    put32be(b + 0x1000, 0x1000); /* param.sfo */
+    put32be(b + 0x1010, 0x1040);
+    put32be(b + 0x1014, 0x34);
+    uint8_t *s = b + 0x1040;
+    memcpy(s, "\0PSF\1\1\0\0\x24\0\0\0\x30\0\0\0\1\0\0\0", 20);
+    memcpy(s + 20, "\0\0\4\2\3\0\0\0\4\0\0\0\0\0\0\0", 16);
+    memcpy(s + 0x24, "CATEGORY", 9);
+    memcpy(s + 0x30, category, strlen(category));
+    snprintf(p, sizeof(p), "%s/%s", g_root, rel);
+    FILE *f = fopen(p, "wb");
+    fwrite(b, 1, sizeof(b), f);
+    fclose(f);
+}
+
+static void test_reasons(void) {
+    fresh_root("reasons");
+    put("a.pkg", "not a pkg");
+    put_pkg("b.pkg", "NPXS20001", "gd");
+    put_pkg("c.pkg", "KILL00095", "gd"); /* gets as far as the key */
+    put_pkg("d.pkg", "CUSA00001", "gdc");
+    pidx_t idx = {0};
+    CHECK(pidx_scan(&idx, g_root, k_root_only, 1, pidx_read_pkg) == 4);
+    for (int i = 0; i < idx.count; i++)
+        CHECK(idx.pkgs[i].kind == PIDX_OTHER);
+    CHECK(!strcmp(idx.pkgs[0].why, "not a readable PS4 pkg"));
+    CHECK(!strcmp(idx.pkgs[1].why, "title ID NPXS20001 is not supported"));
+    CHECK(!strcmp(idx.pkgs[2].why, "not a fake pkg"));
+    CHECK(!strcmp(idx.pkgs[3].why, "category gdc is not a game, update or add-on"));
+    pidx_free(&idx);
+}
+
 int main(void) {
     mkdirs("build/test/pkgindex");
     test_walk();
@@ -358,6 +403,7 @@ int main(void) {
     test_usable();
     test_real_reader();
     test_title_ids();
+    test_reasons();
     printf("%d checks, %d failed\n", g_checks, g_failed);
     return g_failed != 0;
 }

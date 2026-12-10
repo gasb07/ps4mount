@@ -17,6 +17,7 @@ typedef struct {
     uint64_t size;
     int64_t mtime;
     int kind;       /* PIDX_OTHER: not a fake PS4 pkg, or unreadable */
+    char why[64];   /* PIDX_OTHER: the reason, for the log */
     int incomplete; /* smaller than its header says: still being copied, or cut */
     char title_id[10], content_id[37], ver[8];
     char name[128];    /* TITLE */
