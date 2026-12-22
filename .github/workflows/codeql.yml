@@ -13,7 +13,7 @@ permissions:
 
 env:
   # PS5 Payload SDK release used for the build (same as build.yml)
-  SDK_VERSION: v0.44
+  SDK_VERSION: v0.50
 
 jobs:
   analyze:
