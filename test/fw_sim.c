@@ -39,7 +39,7 @@ static const char *const k_releases[] = {
     "5.10",  "5.50",  "6.00",  "6.02",  "6.50",  "7.00",  "7.01",  "7.20",  "7.40",  "7.60",  "7.61",  "8.00",
     "8.20",  "8.40",  "8.60",  "9.00",  "9.05",  "9.20",  "9.40",  "9.60",  "10.00", "10.01", "10.20", "10.40",
     "10.60", "11.00", "11.20", "11.40", "11.60", "12.00", "12.02", "12.20", "12.40", "12.60", "13.00", "13.20",
-    NULL};
+    "13.40", "13.42", "13.60", "14.00", "14.10", "14.20", "14.22", "14.23", "14.40", "14.42", NULL};
 
 int main(int argc, char **argv) {
     int report = argc > 1 && !strcmp(argv[1], "--report");
@@ -73,6 +73,7 @@ int main(int argc, char **argv) {
     fw_text(0x05500000, text, sizeof(text));
     CHECK(!strcmp(text, "5.50"), "%s", text);
     CHECK(fw_reg_mode(13, 0) == REG_ALL, "13.20 without TitleDir");  /* PS4Mount test console */
+    CHECK(fw_reg_mode(14, 0) == REG_ALL, "14.40 without TitleDir");
     CHECK(fw_reg_mode(5, 1) == REG_TITLEDIR, "5.50 with TitleDir");   /* issue #11 */
     CHECK(fw_reg_mode(4, 1) == REG_TITLEDIR, "4.50 with TitleDir");   /* issue #13 */
     CHECK(fw_reg_mode(5, 0) == REG_NONE, "5.50 without TitleDir");
