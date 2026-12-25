@@ -63,7 +63,7 @@ The web panel, opened from the **Media** tab:
 
 - A jailbroken PS5 with fake PKG support (for example etaHEN with kstuff).
   Any firmware with fake PKG support. From 6.00 the games are registered the usual way (reported
-  working on 6.50, tested on 13.20). Below 6.00 that made the console report a corrupted database
+  working on 6.50 and 14.40, tested on 13.20). Below 6.00 that made the console report a corrupted database
   (5.50), so there PS4Mount registers each game on its own (confirmed working on 5.50), and does not
   add games if the firmware lacks that function. The startup notification and the log say which one
   is used.
@@ -268,7 +268,18 @@ State and log are kept in `/data/ps4mount/`. The Media tab shortcut is `PMNT0000
 ## Building
 
 Requirements: the [PS5 Payload SDK](https://github.com/ps5-payload-dev/sdk) in `/opt/ps5-payload-sdk`
-(or set `PS5_PAYLOAD_SDK`), `xxd` and bash.
+(or set `PS5_PAYLOAD_SDK`), `xxd` and bash. The SDK holds the kernel offsets of each firmware, and a
+payload built with an SDK that does not know the firmware of the console exits right away, with no
+notification. Firmware 14.40 and 14.42 need an SDK newer than v0.50: until there is a release, build
+it from the commit set in `SDK_COMMIT` in `.github/workflows/build.yml` (needs clang and lld 18 or newer):
+
+```sh
+git clone https://github.com/ps5-payload-dev/sdk.git && cd sdk
+git checkout <SDK_COMMIT>
+make DESTDIR=/opt/ps5-payload-sdk install
+```
+
+Then:
 
 ```sh
 ./build.sh          # builds build/ps4mount.elf
@@ -293,7 +304,7 @@ python3 tools/gen_keys.py <LibOrbisPkg>/LibOrbisPkg/Util/Keys.cs   # regenerates
 ### Releases
 
 GitHub Actions (`.github/workflows/build.yml`) builds every push and pull request with the PS5
-Payload SDK release set in `SDK_VERSION`, and keeps `ps4mount.elf` as a build artifact.
+Payload SDK commit set in `SDK_COMMIT`, and keeps `ps4mount.elf` as a build artifact.
 
 To publish a release:
 

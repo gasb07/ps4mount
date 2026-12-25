@@ -12,8 +12,8 @@ permissions:
   contents: read
 
 env:
-  # PS5 Payload SDK release used for the build (same as build.yml)
-  SDK_VERSION: v0.44
+  # PS5 Payload SDK commit used for the build (same as build.yml)
+  SDK_COMMIT: dfcd88c5b30c6afd60a8ee771e46fef23e6a6aa0
 
 jobs:
   analyze:
@@ -37,9 +37,11 @@ jobs:
         if: matrix.language == 'c-cpp'
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-18 lld-18 xxd unzip
-          curl -fsSL -o sdk.zip "https://github.com/ps5-payload-dev/sdk/releases/download/${SDK_VERSION}/ps5-payload-sdk.zip"
-          unzip -q sdk.zip -d "$HOME"
+          sudo apt-get install -y clang-18 lld-18 make xxd unzip
+          git init -q "$RUNNER_TEMP/sdk"
+          git -C "$RUNNER_TEMP/sdk" fetch -q --depth 1 https://github.com/ps5-payload-dev/sdk.git "$SDK_COMMIT"
+          git -C "$RUNNER_TEMP/sdk" checkout -q FETCH_HEAD
+          make -C "$RUNNER_TEMP/sdk" DESTDIR="$HOME/ps5-payload-sdk" install
 
       - uses: github/codeql-action/init@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
         with:
